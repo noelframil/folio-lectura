@@ -22,7 +22,7 @@
     async function refresh(){
       if(busy||(last&&document.hidden)||Date.now()-last<300000||document.querySelector('#ficha[aria-hidden="false"]'))return;
       busy=true;
-      const previous=r.week?.corte, error=r.error;
+      const previous=r.week?.corte;
       try{
         const next=await open('latest.bin',weekKey);
         if((previous&&!next)||(next && (next.empresa!=='201'||next.version!==1||!next.cuentas||
@@ -31,7 +31,7 @@
         r.error=false;
       }catch{r.error=true}
       finally{last=Date.now();busy=false}
-      if(window.report && (previous!==r.week?.corte||error!==r.error))
+      if(window.report)
         document.dispatchEvent(new Event('informe:semana'));
     }
     await refresh();
