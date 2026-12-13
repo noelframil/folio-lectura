@@ -7,7 +7,7 @@
     return;
   }
   async function open(name,hex){
-    const res=await fetch(name,{cache:'no-store'});
+    const res=await fetch('https://raw.githubusercontent.com/noelframil/folio-lectura/main/'+name+'?v='+Date.now(),{cache:'no-store'});
     if(!res.ok)throw Error();
     const b=new Uint8Array(await res.arrayBuffer());
     const k=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
