@@ -1,5 +1,7 @@
 (async()=>{
-  const key=location.hash.slice(1);
+  const fragmento=location.hash.slice(1);
+  const equipo=fragmento.startsWith('equipo.');
+  const key=equipo?fragmento.slice(7):fragmento;
   history.replaceState(null,'',location.pathname);
   const status=document.getElementById('status');
   if(!/^[a-f0-9]{64}$/.test(key)){
@@ -8,7 +10,7 @@
   }
   async function open(name,hex){
     const res=await fetch('https://raw.githubusercontent.com/noelframil/folio-lectura/main/'+name+'?v='+Date.now(),
-      {cache:'no-store',signal:AbortSignal.timeout?.(name==='base.bin'?60000:20000)});
+      {cache:'no-store',signal:AbortSignal.timeout?.(name==='latest.bin'?25000:60000)});
     if(!res.ok)throw Error();
     const b=new Uint8Array(await res.arrayBuffer());
     const k=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);
@@ -16,7 +18,7 @@
     return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
   }
   try{
-    const r=await open('base.bin',key);
+    const r=await open(equipo?'equipo.bin':'base.bin',key);
     const weekKey=r.weekKey;
     delete r.weekKey;
     let last=null,busy=false,pending=false;
