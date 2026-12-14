@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.html, lector.js, .github/workflows/pages.yml]
+    paths: [index.html, lector.js, 'direccion/**', .github/workflows/pages.yml]
 permissions:
   contents: read
   pages: write
@@ -20,7 +20,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: mkdir site && cp index.html lector.js site/
+      - run: |
+          mkdir -p site/direccion
+          cp index.html lector.js site/
+          cp direccion/index.html direccion/abrir.js direccion/*.bin site/direccion/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
